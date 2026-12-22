@@ -12,14 +12,20 @@ function UserDetailPage() {
   const { data, isPending, isError, error } = useUser(Number(userId));
 
   return (
-    <section>
-      <Link to="/users">← 목록</Link>
+    <section className="space-y-4">
+      <Link to="/users" className="text-sm text-muted-foreground hover:text-foreground">
+        ← 목록
+      </Link>
 
-      {isPending && <p>불러오는 중…</p>}
-      {isError && <p role="alert">불러오지 못했습니다: {getErrorMessage(error)}</p>}
+      {isPending && <p className="text-muted-foreground">불러오는 중…</p>}
+      {isError && (
+        <p role="alert" className="text-destructive">
+          불러오지 못했습니다: {getErrorMessage(error)}
+        </p>
+      )}
 
       {data && (
-        <dl>
+        <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 rounded-lg border p-4 [&_dt]:text-muted-foreground">
           <dt>이름</dt>
           <dd>{data.row.name}</dd>
           <dt>이메일</dt>

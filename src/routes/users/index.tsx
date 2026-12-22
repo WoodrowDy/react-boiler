@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
 import { useUsers } from "@/features/users/api/get-users";
 import { UserTable } from "@/features/users/components/user-table";
 import { getErrorMessage } from "@/lib/api-client";
@@ -49,31 +50,44 @@ function UsersPage() {
   }
 
   return (
-    <section>
-      <h1>사용자</h1>
+    <section className="space-y-4">
+      <h1 className="text-2xl font-semibold">사용자</h1>
 
-      <form onSubmit={handleSearch}>
-        <input name="nameLike" defaultValue={search.nameLike} placeholder="이름 검색" />
-        <button type="submit">검색</button>
+      <form onSubmit={handleSearch} className="flex gap-2">
+        <input
+          name="nameLike"
+          defaultValue={search.nameLike}
+          placeholder="이름 검색"
+          className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"
+        />
+        <Button type="submit">검색</Button>
       </form>
 
-      {isPending && <p>불러오는 중…</p>}
-      {isError && <p role="alert">불러오지 못했습니다: {getErrorMessage(error)}</p>}
+      {isPending && <p className="text-muted-foreground">불러오는 중…</p>}
+      {isError && (
+        <p role="alert" className="text-destructive">
+          불러오지 못했습니다: {getErrorMessage(error)}
+        </p>
+      )}
 
       {data && (
         <>
-          <p>전체 {data.count}명</p>
+          <p className="text-sm text-muted-foreground">전체 {data.count}명</p>
           <UserTable users={data.rows} />
-          <div>
-            <button type="button" disabled={page <= 1} onClick={() => goToPage(page - 1)}>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" disabled={page <= 1} onClick={() => goToPage(page - 1)}>
               이전
-            </button>
-            <span>
+            </Button>
+            <span className="text-sm">
               {page} / {totalPages}
             </span>
-            <button type="button" disabled={page >= totalPages} onClick={() => goToPage(page + 1)}>
+            <Button
+              variant="outline"
+              disabled={page >= totalPages}
+              onClick={() => goToPage(page + 1)}
+            >
               다음
-            </button>
+            </Button>
           </div>
         </>
       )}

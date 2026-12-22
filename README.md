@@ -3,6 +3,7 @@
 React 19 + TypeScript + Vite 보일러플레이트.
 
 - 노드 **24.24.0** (`.mise.toml`), 패키지 매니저 **pnpm**
+- 스타일과 컴포넌트 쓰는 법은 [docs/ui-guide.md](docs/ui-guide.md)
 - 왜 이렇게 골랐는지는 [docs/decisions.md](docs/decisions.md)
 
 ## 처음 시작
@@ -72,8 +73,12 @@ pnpm start:local                                    # http://localhost:3000
 ## 폴더 구조
 
 ```
+components.json         shadcn/ui 설정
+.mcp.json               Claude Code 용 shadcn MCP 서버
+CLAUDE.md               Claude Code 가 자동으로 읽는 작업 규칙
 src/
   main.tsx              앱 시작점. QueryClient, 라우터 연결
+  index.css             Tailwind + 색상·모서리 토큰 (docs/ui-guide.md)
   routeTree.gen.ts      자동 생성 (routes/ 를 읽어 Vite 플러그인이 만든다). 직접 고치지 않는다
   routes/               페이지. 파일 경로 = URL
     __root.tsx          모든 페이지를 감싸는 틀 (메뉴, devtools)
@@ -86,7 +91,9 @@ src/
       api/get-user.ts   GET /users/:id
       components/       이 기능의 화면 조각
       types.ts          백엔드 응답 필드 타입
+  components/ui/        shadcn/ui 에서 받은 공용 컴포넌트 (button 등)
   lib/api-client.ts     axios 인스턴스, 에러 문구 꺼내기
+  lib/utils.ts          cn(): 클래스 합치기
   types/api.ts          백엔드 공통 응답 모양 ({ row, meta }, { rows, count, meta })
 ```
 
@@ -112,10 +119,12 @@ nest-boiler 를 `localhost:8080` 에 띄우고 `pnpm start:local` 로 확인한�
 6. **파일 이름은 kebab-case** (`user-table.tsx`), 컴포넌트 이름은 PascalCase (`UserTable`).
 7. **검색 조건은 URL 에 둔다.** 목록의 페이지·필터는 `validateSearch` 로 검사한다 (`routes/users/index.tsx`).
 8. **React 공식 규칙을 지킨다.** 컴포넌트와 훅은 순수하게, 훅은 최상위에서만 호출.
+9. **색상·모서리는 토큰 클래스만 쓴다.** `bg-primary` ✅, `bg-[#3b82f6]` ❌ ([ui-guide.md 3번](docs/ui-guide.md#3-페이지에서-쓰기)).
+10. **공용 UI 컴포넌트는 shadcn/ui 로 받는다.** `pnpm dlx shadcn@latest add <이름>` → `src/components/ui/`.
 
 ## 아직 안 된 것
 
-- 라우터는 TanStack Router 로 **시험 적용 중**이다 ([decisions.md 8번](docs/decisions.md#8-라우터는-tanstack-router-시험-적용))
 - 인증 없음: API 호출에 토큰을 붙이지 않는다. 로그인, 토큰 갱신, 로그인 필요한 페이지 막기 모두 아직이다
-- 모달, 입력 폼 등 공용 컴포넌트는 아직이다 (사내 이전 보일러플레이트에서 옮길 예정)
-- 코드 규칙 1~4, 6 은 린트로 강제하지 않는다 (문서 규칙)
+- 공용 컴포넌트는 `button` 하나뿐이다. 모달, 입력 폼은 shadcn/ui 로 받을 예정이다
+- 다크 모드 토큰은 있지만 켜고 끄는 버튼이 없다
+- 코드 규칙 1~4, 6, 9 는 린트로 강제하지 않는다 (문서 규칙)

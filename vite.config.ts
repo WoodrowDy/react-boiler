@@ -1,5 +1,6 @@
 /// <reference types="vitest/config" />
 import { fileURLToPath, URL } from "node:url";
+import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
@@ -15,9 +16,10 @@ export default defineConfig({
       semicolons: true,
     }),
     react(),
+    tailwindcss(),
   ],
   resolve: {
-    // 경로 별칭: @/ = src/ (tsconfig.app.json paths 와 같이 고친다)
+    // 경로 별칭: @/ = src/ (tsconfig.json, tsconfig.app.json 의 paths 와 같이 고친다)
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
   // env 파일은 nest-boiler 와 같이 envs/ 에 모은다. --mode <이름> 이 envs/.env.<이름> 을 읽는다.

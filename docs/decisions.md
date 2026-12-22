@@ -15,7 +15,8 @@
 5. [린트는 oxlint](#5-린트는-oxlint)
 6. [폴더 구조는 기능 단위](#6-폴더-구조는-기능-단위)
 7. [barrel 파일을 만들지 않는다](#7-barrel-파일을-만들지-않는다)
-8. [라우터는 TanStack Router (시험 적용)](#8-라우터는-tanstack-router-시험-적용)
+8. [라우터는 TanStack Router](#8-라우터는-tanstack-router)
+9. [스타일은 Tailwind CSS 4, 컴포넌트는 shadcn/ui](#9-스타일은-tailwind-css-4-컴포넌트는-shadcnui)
 
 ---
 
@@ -173,9 +174,11 @@
 
 ---
 
-## 8. 라우터는 TanStack Router (시험 적용)
+## 8. 라우터는 TanStack Router
 
-**결정:** TanStack Router 1.x, 파일 기반 라우팅 (`@tanstack/router-plugin` Vite 플러그인). 예시 페이지 3개로 써 보고 확정한다.
+**결정:** TanStack Router 1.x, 파일 기반 라우팅 (`@tanstack/router-plugin` Vite 플러그인).
+
+- 예시 페이지 3개(홈, 사용자 목록, 상세)를 nest-boiler 와 실제로 연결해 목록·검색·상세가 되는 것을 확인하고 확정했다 (2026-12-22)
 
 **요즘 흐름:** 파일 기반 라우팅. `routes/` 파일 구조가 곧 URL 이 되고, 화면은 `features/` 를 가져와 조립한다.
 
@@ -216,3 +219,63 @@
 - https://api.npmjs.org/downloads/point/last-week/ (패키지별)
 - GitHub API (`TanStack/router`, `remix-run/react-router`)
 - `npm view react-router time`, `npm view react-router@8.5.5 peerDependencies`
+
+## 9. 스타일은 Tailwind CSS 4, 컴포넌트는 shadcn/ui
+
+**결정:**
+
+- 스타일: Tailwind CSS 4 (`@tailwindcss/vite` 플러그인)
+- 컴포넌트: shadcn/ui. Base UI 기반, `base-nova` 스타일, `neutral` 색 (`components.json`)
+- 색상·모서리는 `src/index.css` 의 토큰만 쓴다. 쓰는 법은 [ui-guide.md](ui-guide.md)
+
+**두 가지의 관계:** 대체 관계가 아니다. Tailwind 는 스타일을 쓰는 방법과 토큰이고, shadcn/ui 는 그 위에서 Tailwind 로 만든 컴포넌트 소스를 복사해 주는 도구다.
+
+**이유:**
+
+- 목표가 "색상·사이즈를 토큰으로 정하고, 사람과 AI 가 그 토큰으로 만든 컴포넌트만 쓰게 하기" 였다
+  - Tailwind 만으로는 토큰까지만 생긴다. 버튼·모달은 직접 만들어야 한다
+  - shadcn/ui 는 토큰 이름 규칙(`primary` / `primary-foreground` 같은 배경·글자 짝)과 그 토큰을 쓰는 컴포넌트를 함께 준다
+- shadcn/ui 는 원칙 중 하나로 "AI-Ready" 를 둔다. 코드가 내 저장소에 있어서 AI 가 읽고 같은 방식으로 만든다. MCP 서버로 Claude Code 가 컴포넌트를 찾아 설치한다
+- 직접 다듬은 컴포넌트를 레지스트리로 올려 다음 프로젝트에서 받아 쓸 수 있다 (아직 안 함)
+- Tailwind 4 는 Vite 8 을 공식 지원한다 (`@tailwindcss/vite` 4.3.5 peer: `vite ^5 ~ ^8`)
+
+**비교 (주간 다운로드):**
+
+| 스타일              | 최신    | 주간     |
+| ------------------- | ------- | -------- |
+| `tailwindcss`       | 4.3.5   | 2억 51만 |
+| `sass`              | 2.3.0   | 4,857만  |
+| `@emotion/react`    | 11.14.0 | 3,086만  |
+| `styled-components` | 6.7.0   | 1,580만  |
+
+- CSS Modules 는 Vite 기본 기능이라 설치가 필요 없다. 일반 CSS 를 직접 쓰고 싶다면 이쪽이다
+- 이전 사내 보일러플레이트는 Emotion 이었다
+
+| shadcn 기반 라이브러리 (`init -b`) | 주간    |
+| ---------------------------------- | ------- |
+| `@base-ui/react` (선택)            | 3,598만 |
+| `radix-ui`                         | 3,153만 |
+| `react-aria-components`            | 899만   |
+
+- init 기본값이 무엇인지는 문서에 없어서 `-b base` 로 명시했다. shadcn 문서의 컴포넌트 페이지가 Base UI 탭을 맨 앞에 둔다
+
+**감수할 점:**
+
+- `components.json` 의 `style` 과 `baseColor` 는 init 뒤에 바꿀 수 없다 (shadcn 문서)
+- shadcn 컴포넌트 파일은 컴포넌트와 `buttonVariants` 같은 함수를 같이 내보낸다. 그래서 `src/components/ui/**` 에서도 oxlint `react/only-export-components` 를 껐다
+- shadcn 원본은 세미콜론이 없다. 받은 뒤 Prettier 가 맞춘다
+- shadcn CLI 는 경로 별칭을 `tsconfig.json` 의 `paths` 로 받친다. 그래서 `tsconfig.json` 과 `tsconfig.app.json` 둘 다에 `@/*` 를 넣었다
+- init 이 추가한 것: `@base-ui/react`, `class-variance-authority`, `cn`(shadcn 이 관리하는 클래스 병합 패키지, clsx + tailwind-merge 대체), `lucide-react`(아이콘), `tw-animate-css`, `@fontsource-variable/geist`(글꼴), `shadcn`(devDependency, `shadcn/tailwind.css` 제공)
+
+**출처:**
+
+- https://tailwindcss.com/docs/theme (`@theme`, 테마 변수가 CSS 변수로도 생성됨)
+- https://ui.shadcn.com/docs (원칙, AI-Ready)
+- https://ui.shadcn.com/docs/installation/vite
+- https://ui.shadcn.com/docs/theming (토큰 목록, 배경·글자 짝, `--radius` 배수)
+- https://ui.shadcn.com/docs/components-json
+- https://ui.shadcn.com/docs/cli
+- https://ui.shadcn.com/docs/mcp
+- https://ui.shadcn.com/docs/registry
+- https://help.figma.com/hc/en-us/articles/23920389749655-Code-Connect
+- https://api.npmjs.org/downloads/point/last-week/ (패키지별)

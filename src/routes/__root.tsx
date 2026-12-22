@@ -11,11 +11,16 @@ export const Route = createRootRoute({
 function RootLayout() {
   return (
     <>
-      <nav>
-        <Link to="/">홈</Link>
-        <Link to="/users">사용자</Link>
+      <nav className="flex gap-4 border-b px-6 py-3 text-sm">
+        {/* activeProps: 지금 보고 있는 페이지의 링크에만 붙는 클래스 */}
+        <Link to="/" activeOptions={{ exact: true }} activeProps={{ className: "font-semibold" }}>
+          홈
+        </Link>
+        <Link to="/users" activeProps={{ className: "font-semibold" }}>
+          사용자
+        </Link>
       </nav>
-      <main>
+      <main className="mx-auto max-w-4xl p-6">
         <Outlet />
       </main>
       <ReactQueryDevtools buttonPosition="bottom-left" />
