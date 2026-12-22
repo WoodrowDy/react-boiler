@@ -1,48 +1,121 @@
 # react-boiler
 
-React + TypeScript + Vite 보일러플레이트. 패키지 매니저는 **pnpm**, 노드는 **24.24.0** (`.mise.toml`).
+React 19 + TypeScript + Vite 보일러플레이트.
 
-## 시작
+- 노드 **24.24.0** (`.mise.toml`), 패키지 매니저 **pnpm**
+- 왜 이렇게 골랐는지는 [docs/decisions.md](docs/decisions.md)
+
+## 처음 시작
 
 ```bash
-mise install                                    # .mise.toml 의 노드 24.24.0
+mise install                                        # 노드 24.24.0 설치
 pnpm install
-cp envs/.env.localhost.example envs/.env.localhost
-pnpm start:local                                # http://localhost:3000
+cp envs/.env.localhost.example envs/.env.localhost  # 로컬 env 만들기
+pnpm start:local                                    # http://localhost:3000
 ```
 
 ## 명령어
 
-모든 `start:*` 는 이 프론트를 `http://localhost:3000` 에 띄운다. 차이는 화면이 호출하는 **API 서버**(`VITE_API_URL`)뿐이다.
+### 실행
 
-| 명령어                                        | 하는 일                                                | 읽는 env 파일                              |
-| --------------------------------------------- | ------------------------------------------------------ | ------------------------------------------ |
-| `pnpm start:local`                            | 프론트 실행, API는 내 PC 백엔드(`localhost:8080`) 호출 | `envs/.env.localhost`                      |
-| `pnpm start:dev` / `start:stg` / `start:prod` | 프론트 실행, API는 개발 / 스테이지 / 운영 서버 호출    | `envs/.env.dev` / `.env.stg` / `.env.prod` |
-| `pnpm build:dev` / `build:stg` / `build:prod` | 타입체크 후 빌드, 결과물은 `dist/`                     | `envs/.env.dev` / `.env.stg` / `.env.prod` |
-| `pnpm typecheck`                              | `tsc -b`                                               |                                            |
-| `pnpm lint`                                   | oxlint (`.oxlintrc.json`)                              |                                            |
-| `pnpm test` / `test:watch`                    | Vitest (jsdom)                                         |                                            |
-| `pnpm format`                                 | Prettier                                               |                                            |
+모든 `start:*` 는 이 프론트를 `http://localhost:3000` 에 띄운다.
+다른 건 **화면이 호출하는 API 서버**뿐이다.
 
-git 훅 (husky):
+| 명령어             | 호출하는 API                    | env 파일              |
+| ------------------ | ------------------------------- | --------------------- |
+| `pnpm start:local` | 내 PC 백엔드 (`localhost:8080`) | `envs/.env.localhost` |
+| `pnpm start:dev`   | 개발 서버                       | `envs/.env.dev`       |
+| `pnpm start:stg`   | 스테이지 서버                   | `envs/.env.stg`       |
+| `pnpm start:prod`  | 운영 서버                       | `envs/.env.prod`      |
 
-- pre-commit: staged 파일에 `oxlint --fix` + `prettier --write` (lint-staged)
-- pre-push: `pnpm typecheck && pnpm lint && pnpm test`. 급할 때는 `git push --no-verify` 로 건너뛴다.
+### 빌드
 
-## 환경
+타입체크 후 빌드한다. 결과물은 `dist/`.
 
-환경은 **로컬 / 개발 / 스테이지 / 운영** 네 가지이고, env 파일은 nest-boiler 와 같이 `envs/` 에 모은다.
+| 명령어            | env 파일         |
+| ----------------- | ---------------- |
+| `pnpm build:dev`  | `envs/.env.dev`  |
+| `pnpm build:stg`  | `envs/.env.stg`  |
+| `pnpm build:prod` | `envs/.env.prod` |
 
-- 커밋하는 것: `envs/.env.<이름>.example`
-- 커밋하지 않는 것: 실제 값이 든 `envs/.env.<이름>` (`.gitignore`)
-- 브라우저 코드에서 읽을 수 있는 키는 `VITE_` 로 시작하는 것뿐이다. 키를 추가하면 `src/env.d.ts` 타입도 같이 고친다.
+### 검사
 
-### 로컬 모드 이름이 `local` 이 아니라 `localhost` 인 이유
+| 명령어            | 하는 일              |
+| ----------------- | -------------------- |
+| `pnpm typecheck`  | 타입 검사 (`tsc -b`) |
+| `pnpm lint`       | 린트 (oxlint)        |
+| `pnpm test`       | 테스트 1회 (Vitest)  |
+| `pnpm test:watch` | 테스트 감시 모드     |
+| `pnpm format`     | 포맷 (Prettier)      |
 
-Vite 에서 `.env.local` 은 "모든 모드에서 읽히는 개인용 덮어쓰기 파일" 이라는 예약된 이름이다. 그래서 `vite --mode local` 은
-`"local" cannot be used as a mode name because it conflicts with the .local postfix for .env files.` 에러로 막힌다.
+### git 훅
 
-사람이 입력하는 명령어는 nest-boiler(`start:local`)와 같게 `start:local` 로 두고, 내부 모드 이름과 env 파일만 `localhost` 로 했다.
+커밋과 push 때 자동으로 돈다 (husky).
 
-주의: 같은 이유로 `envs/.env.local` 파일을 만들면 **빌드를 포함한 모든 모드에서** 읽힌다. 이 파일은 만들지 않는다.
+- **커밋 전:** 바뀐 파일에 `oxlint --fix` + `prettier --write`
+- **push 전:** `pnpm typecheck && pnpm lint && pnpm test`
+  - 급할 때만 `git push --no-verify` 로 건너뛴다
+
+## 환경 변수
+
+환경은 **로컬 / 개발 / 스테이지 / 운영** 네 가지다. 파일은 모두 `envs/` 에 있다.
+
+- **커밋한다:** `envs/.env.<이름>.example` (키 목록 견본)
+- **커밋하지 않는다:** 실제 값이 든 `envs/.env.<이름>`
+- **`VITE_` 로 시작하는 키만** 브라우저 코드에서 읽힌다
+- 키를 추가하면 `src/env.d.ts` 타입도 같이 고친다
+
+> ⚠ `envs/.env.local` 은 만들지 않는다.
+> Vite 는 이 파일을 **빌드를 포함한 모든 모드에서** 읽는다.
+> 로컬용 파일 이름이 `.env.localhost` 인 이유도 이것이다 ([decisions.md 4번](docs/decisions.md#4-로컬-모드-이름은-localhost)).
+
+## 폴더 구조
+
+```
+src/
+  main.tsx              앱 시작점. QueryClient, 라우터 연결
+  routeTree.gen.ts      자동 생성 (routes/ 를 읽어 Vite 플러그인이 만든다). 직접 고치지 않는다
+  routes/               페이지. 파일 경로 = URL
+    __root.tsx          모든 페이지를 감싸는 틀 (메뉴, devtools)
+    index.tsx           /
+    users/index.tsx     /users
+    users/$userId.tsx   /users/123  ($ 로 시작하면 경로 파라미터)
+  features/             기능별 코드
+    users/
+      api/get-users.ts  GET /users: 호출 함수 + 쿼리 옵션 + 훅
+      api/get-user.ts   GET /users/:id
+      components/       이 기능의 화면 조각
+      types.ts          백엔드 응답 필드 타입
+  lib/api-client.ts     axios 인스턴스, 에러 문구 꺼내기
+  types/api.ts          백엔드 공통 응답 모양 ({ row, meta }, { rows, count, meta })
+```
+
+예시 화면(홈, 사용자 목록, 사용자 상세)은 nest-boiler 의 `GET /users`, `GET /users/:id` 를 호출한다.
+nest-boiler 를 `localhost:8080` 에 띄우고 `pnpm start:local` 로 확인한다.
+
+### 페이지 하나 추가하기 (예: 게시글 목록)
+
+1. `src/features/boards/types.ts` 에 백엔드 응답 필드 타입
+2. `src/features/boards/api/get-boards.ts` 에 `getBoards` + `getBoardsQueryOptions` + `useBoards` (`get-users.ts` 복사)
+3. `src/routes/boards/index.tsx` 를 만들고 `createFileRoute("/boards/")` 로 시작
+4. `pnpm start:local` 이 떠 있으면 `routeTree.gen.ts` 가 자동으로 갱신된다. `<Link to="/boards">` 가 타입 검사된다
+
+## 코드 규칙
+
+근거는 [decisions.md 6·7번](docs/decisions.md#6-폴더-구조는-기능-단위).
+
+1. **기능 단위로 묶는다.** 기능별 코드는 `src/features/<기능>/` 에 둔다.
+2. **import 는 한 방향.** 공용(`lib`, `types`) → `features` → `routes`. 기능끼리는 서로 import 하지 않는다.
+3. **페이지(`routes/`)는 얇게.** 데이터 불러오기는 `features/*/api` 의 훅, 화면 조각은 `features/*/components` 에서 가져와 조립만 한다.
+4. **barrel(`index.ts` 재수출)을 만들지 않는다.** 파일을 직접 import 한다 (`@/` = `src/`).
+5. **API 함수 이름은 백엔드 컨트롤러와 같게.** `getUsers`, `postUser`, `patchUser`, `deleteUser`.
+6. **파일 이름은 kebab-case** (`user-table.tsx`), 컴포넌트 이름은 PascalCase (`UserTable`).
+7. **검색 조건은 URL 에 둔다.** 목록의 페이지·필터는 `validateSearch` 로 검사한다 (`routes/users/index.tsx`).
+8. **React 공식 규칙을 지킨다.** 컴포넌트와 훅은 순수하게, 훅은 최상위에서만 호출.
+
+## 아직 안 된 것
+
+- 라우터는 TanStack Router 로 **시험 적용 중**이다 ([decisions.md 8번](docs/decisions.md#8-라우터는-tanstack-router-시험-적용))
+- 인증 없음: API 호출에 토큰을 붙이지 않는다. 로그인, 토큰 갱신, 로그인 필요한 페이지 막기 모두 아직이다
+- 모달, 입력 폼 등 공용 컴포넌트는 아직이다 (사내 이전 보일러플레이트에서 옮길 예정)
+- 코드 규칙 1~4, 6 은 린트로 강제하지 않는다 (문서 규칙)
