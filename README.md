@@ -20,9 +20,13 @@ pnpm start:local                                # http://localhost:3000
 | `pnpm build:dev` / `build:stg` / `build:prod` | 타입체크 후 빌드, 결과물은 `dist/`       | `envs/.env.dev` / `.env.stg` / `.env.prod` |
 | `pnpm typecheck`                              | `tsc -b`                                 |                                            |
 | `pnpm lint`                                   | oxlint (`.oxlintrc.json`)                |                                            |
+| `pnpm test` / `test:watch`                    | Vitest (jsdom)                           |                                            |
 | `pnpm format`                                 | Prettier                                 |                                            |
 
-커밋할 때 husky pre-commit 이 staged 파일에 `oxlint --fix` + `prettier --write` 를 돌린다 (lint-staged).
+git 훅 (husky):
+
+- pre-commit: staged 파일에 `oxlint --fix` + `prettier --write` (lint-staged)
+- pre-push: `pnpm typecheck && pnpm lint && pnpm test`. 급할 때는 `git push --no-verify` 로 건너뛴다.
 
 ## 환경
 
