@@ -1,0 +1,47 @@
+{
+  "name": "react-boiler",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@11.9.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start:local": "vite --mode localhost",
+    "start:dev": "vite --mode dev",
+    "start:stg": "vite --mode stg",
+    "start:prod": "vite --mode prod",
+    "build:dev": "tsc -b && vite build --mode dev",
+    "build:stg": "tsc -b && vite build --mode stg",
+    "build:prod": "tsc -b && vite build --mode prod",
+    "preview": "vite preview",
+    "typecheck": "tsc -b",
+    "lint": "oxlint",
+    "format": "prettier --write .",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs}": [
+      "oxlint --fix",
+      "prettier --write"
+    ],
+    "*.{json,css,md,html}": "prettier --write"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
+    "oxlint": "^1.98.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  }
+}
