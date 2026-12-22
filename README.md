@@ -13,15 +13,17 @@ pnpm start:local                                # http://localhost:3000
 
 ## 명령어
 
-| 명령어                                        | 하는 일                                  | 읽는 env 파일                              |
-| --------------------------------------------- | ---------------------------------------- | ------------------------------------------ |
-| `pnpm start:local`                            | 개발 서버, 로컬 백엔드(`localhost:8080`) | `envs/.env.localhost`                      |
-| `pnpm start:dev` / `start:stg` / `start:prod` | 개발 서버, 각 환경 백엔드                | `envs/.env.dev` / `.env.stg` / `.env.prod` |
-| `pnpm build:dev` / `build:stg` / `build:prod` | 타입체크 후 빌드, 결과물은 `dist/`       | `envs/.env.dev` / `.env.stg` / `.env.prod` |
-| `pnpm typecheck`                              | `tsc -b`                                 |                                            |
-| `pnpm lint`                                   | oxlint (`.oxlintrc.json`)                |                                            |
-| `pnpm test` / `test:watch`                    | Vitest (jsdom)                           |                                            |
-| `pnpm format`                                 | Prettier                                 |                                            |
+모든 `start:*` 는 이 프론트를 `http://localhost:3000` 에 띄운다. 차이는 화면이 호출하는 **API 서버**(`VITE_API_URL`)뿐이다.
+
+| 명령어                                        | 하는 일                                                | 읽는 env 파일                              |
+| --------------------------------------------- | ------------------------------------------------------ | ------------------------------------------ |
+| `pnpm start:local`                            | 프론트 실행, API는 내 PC 백엔드(`localhost:8080`) 호출 | `envs/.env.localhost`                      |
+| `pnpm start:dev` / `start:stg` / `start:prod` | 프론트 실행, API는 개발 / 스테이지 / 운영 서버 호출    | `envs/.env.dev` / `.env.stg` / `.env.prod` |
+| `pnpm build:dev` / `build:stg` / `build:prod` | 타입체크 후 빌드, 결과물은 `dist/`                     | `envs/.env.dev` / `.env.stg` / `.env.prod` |
+| `pnpm typecheck`                              | `tsc -b`                                               |                                            |
+| `pnpm lint`                                   | oxlint (`.oxlintrc.json`)                              |                                            |
+| `pnpm test` / `test:watch`                    | Vitest (jsdom)                                         |                                            |
+| `pnpm format`                                 | Prettier                                               |                                            |
 
 git 훅 (husky):
 
